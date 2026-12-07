@@ -178,13 +178,17 @@ export const getAllFilmReviews = async (req, res) => {
         const { movieId } = req.params;
 
         const movieReviews = await Review.find({ movieId })
-            .populate('userId', 'name pfp')
+            .populate("userId", "firstName lastName pfp")
+            .populate(
+                "movieId",
+                "_id title posterPath backdropPath releaseDate genreNames"
+            )
             .sort({ createdAt: -1 });
 
-        if (movieReviews.length === 0) {
-            return res.status(404).json({
-                success: false,
-                error: "No reviews found"
+        if (!movieReviews || movieReviews.length === 0) {
+            return res.status(200).json({
+                success: true,
+                movieReviews: []
             });
         }
 
