@@ -46,7 +46,10 @@ export const isMovieWatched = async (req, res) => {
     const userId = req.user.userId;
     const movieId = req.params.movieId;
 
-    const history = await History.findOne({ userId, movieId }).lean();
+    const history = await History
+      .findOne({ userId, movieId })
+      .populate("movieId", "movieId title posterPath releaseDate")
+      .lean();
 
     res.status(200).json({
       success: true,
