@@ -136,9 +136,13 @@ export const updateReviewComment = async (req, res) => {
 export const deleteReviewComment = async (req, res) => {
     try {
         const userId = req.user.userId;
-        const { commentId } = req.params;
+        const { commentId, reviewId } = req.params;
 
-        const deletedReviewComment = await Comment.findOneAndDelete({ commentId, userId });
+        const deletedReviewComment = await Comment.findOneAndDelete({
+            _id: commentId,
+            userId,
+            reviewId
+        });
 
         if (!deletedReviewComment) {
             return res.status(404).json({
@@ -147,14 +151,15 @@ export const deleteReviewComment = async (req, res) => {
             });
         }
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             deletedReviewComment
         });
 
     } catch (error) {
         console.error("Delete review comment error: ", error);
-        res.status(500).json({
+
+        return res.status(500).json({
             success: false,
             error: "Server error"
         });
