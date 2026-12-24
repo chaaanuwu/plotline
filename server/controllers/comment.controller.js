@@ -99,14 +99,25 @@ export const addReviewComment = async (req, res) => {
 export const updateReviewComment = async (req, res) => {
     try {
         const userId = req.user.userId;
-        const { reviewId } = req.params;
+        const { reviewId, commentId } = req.params;
         const { comment } = req.body;
 
         const updatedComment = await Comment.findOneAndUpdate(
-            { userId, reviewId },
+            {
+                _id: commentId,
+                userId,
+                reviewId
+            },
             { $set: { comment } },
             { new: true, runValidators: true }
         );
+
+        if (!updatedComment) {
+            return res.status(404).json({
+                success: false,
+                error: "Comment not found or you are not authorized to edit it."
+            });
+        }
 
         res.status(200).json({
             success: true,
