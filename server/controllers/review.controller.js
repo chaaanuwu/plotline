@@ -149,42 +149,43 @@ export const deleteFilmReview = async (req, res) => {
         const userId = req.user.userId;
         const { movieId } = req.params;
 
+        let deletedReview = null;
+
         await session.withTransaction(async () => {
-            const deletedReview = await Review.findOneAndDelete(
+            deletedReview = await Review.findOneAndDelete(
                 { userId, movieId },
                 { session }
             );
 
-            if (!deletedReview) {
-                return;
-            }
+            if (!deletedReview) return;
 
-            await ReviewComment.deleteMany(
-                { reviewId: deletedReview.reviewId },
+            await Comment.deleteMany(
+                { reviewId: deletedReview._id },
                 { session }
             );
-
-            res.status(200).json({
-                success: true,
-                message: "Review deleted successfully",
-                data: deletedReview
-            });
         });
 
-        if (!res.headersSent) {
+        if (!deletedReview) {
             return res.status(200).json({
                 success: true,
-                review: null
+                review: null,
             });
         }
+
+        return res.status(200).json({
+            success: true,
+            message: "Review deleted successfully",
+            data: deletedReview,
+        });
 
     } catch (error) {
         console.error("Delete review error:", error);
 
         return res.status(500).json({
             success: false,
-            error: "Server error"
+            error: "Server error",
         });
+
     } finally {
         await session.endSession();
     }
