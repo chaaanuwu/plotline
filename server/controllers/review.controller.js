@@ -143,26 +143,14 @@ export const updateFilmReview = async (req, res) => {
 };
 
 export const deleteFilmReview = async (req, res) => {
-    const session = await mongoose.startSession();
-
     try {
         const userId = req.user.userId;
         const { movieId } = req.params;
 
-        let deletedReview = null;
-
-        await session.withTransaction(async () => {
-            deletedReview = await Review.findOneAndDelete(
-                { userId, movieId },
-                { session }
-            );
-
-            if (!deletedReview) return;
-
-            await Comment.deleteMany(
-                { reviewId: deletedReview._id },
-                { session }
-            );
+        // 1. Delete the review
+        const deletedReview = await Review.findOneAndDelete({
+            userId,
+            movieId,
         });
 
         if (!deletedReview) {
@@ -172,6 +160,15 @@ export const deleteFilmReview = async (req, res) => {
             });
         }
 
+        // 2. Delete associated comments
+        const deletedComments = await Comment.deleteMany({
+            reviewId: deletedReview._id,
+        });
+
+        console.log("Deleted review:", deletedReview._id);
+        console.log("Deleted comments:", deletedComments.deletedCount);
+
+        // 3. Return response
         return res.status(200).json({
             success: true,
             message: "Review deleted successfully",
@@ -185,9 +182,6 @@ export const deleteFilmReview = async (req, res) => {
             success: false,
             error: "Server error",
         });
-
-    } finally {
-        await session.endSession();
     }
 };
 
