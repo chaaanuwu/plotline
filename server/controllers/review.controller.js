@@ -1,5 +1,6 @@
 import Review from '../models/review.model.js';
 import History from '../models/history.model.js';
+import Comment from "../models/comment.model.js";
 
 export const getAllUserReviews = async (req, res) => {
     try {
@@ -147,7 +148,6 @@ export const deleteFilmReview = async (req, res) => {
         const userId = req.user.userId;
         const { movieId } = req.params;
 
-        // 1. Delete the review
         const deletedReview = await Review.findOneAndDelete({
             userId,
             movieId,
@@ -160,7 +160,6 @@ export const deleteFilmReview = async (req, res) => {
             });
         }
 
-        // 2. Delete associated comments
         const deletedComments = await Comment.deleteMany({
             reviewId: deletedReview._id,
         });
@@ -168,7 +167,6 @@ export const deleteFilmReview = async (req, res) => {
         console.log("Deleted review:", deletedReview._id);
         console.log("Deleted comments:", deletedComments.deletedCount);
 
-        // 3. Return response
         return res.status(200).json({
             success: true,
             message: "Review deleted successfully",
