@@ -22,7 +22,7 @@ export const shareReviewImage = async (req, res) => {
 
         const history = await History.findOne({ userId: review.userId._id, movieId: review.movieId._id });
 
-        const reviewLink = `${clientURL}/reviews/${reviewId}`;
+        const reviewLink = `${clientURL}reviews/${reviewId}`;
 
         const qrCode = await generateQR(reviewLink);
 
@@ -83,7 +83,7 @@ export const shareReviewImageMobile = async (req, res) => {
             movieId: review.movieId._id
         });
 
-        const reviewLink = `${clientURL}/reviews/${reviewId}`;
+        const reviewLink = `${clientURL}reviews/${reviewId}`;
 
         const qrCode = await generateQR(reviewLink);
 
